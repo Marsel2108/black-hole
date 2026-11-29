@@ -1,161 +1,163 @@
 # Black Hole Protocol
-## Whitepaper v0.1 (черновик для обсуждения)
+## Whitepaper v0.1 (discussion draft)
 
-**Дата:** 23.11.2026 · **Статус:** концепт · **Язык:** RU
-**Слоган-кандидаты:** «Общение падает в чёрную дыру — и не выходит наружу» / «Децентрализованный мессенджер с коллективным ИИ»
+> 🌐 Русская версия: [black-hole-whitepaper.ru.md](black-hole-whitepaper.ru.md)
 
----
-
-## 1. Резюме (Executive Summary)
-
-Black Hole — открытый децентрализованный протокол и мессенджер, в котором:
-
-1. **Общение** принадлежит пользователям: нет центрального сервера, аккаунт — это пара ключей, переписка сквозь-зашифрована (E2EE).
-2. **Искусственный интеллект встроен в протокол**, а не добавлен сверху: каждый пользователь может выполнять задачи инференса (генерация текста, перевод, суммаризация, транскрипция) через сеть децентрализованных узлов.
-3. **Вычисления обеспечивают участники сети** («майнеры»), которые запускают ИИ-модели на своих GPU и получают вознаграждение в нативном токене **BHT (Black Hole Token)**.
-4. **Собственный блокчейн** ведёт реестр: идентичности, реестр нод, escrow-расчёты за вычисления, репутацию и голосование.
-
-Ключевая новизна относительно существующих проектов: мы не делаем «ещё один рынок GPU» (Render, Akash) и не «ещё одну сеть машинного обучения» (Bittensor), а соединяем мессенджер с рынком вычислений так, что мессенджер создаёт **постоянный внутренний спрос** на инференс. Это закрывает главную болезнь ИИ-сетей — отсутствие реального потребителя вычислений.
-
-> **⚠ Важное решение от 23.11.2026:** запуск идёт поэтапно. Сначала — **MVP-мессенджер без токена, майнинга и ИИ** (регистрация по номеру телефона, E2EE, знакомый UX) — план в отдельном документе `black-hole-mvp-plan.md`. Этот whitepaper описывает полное видение (фаза 2+): он не отменяется, а отодвигается за горизонтом MVP. При расхождении приоритет — MVP-план.
+**Date:** 23.11.2026 · **Status:** concept · **Language:** EN
+**Slogan candidates:** "Communication falls into a black hole — and never comes out" / "A decentralized messenger with collective AI"
 
 ---
 
-## 2. Проблема и видение
+## 1. Executive Summary
 
-### 2.1. Проблемы рынка
-- Централизованные мессенджеры (WhatsApp, Telegram) владеют метаданными и могут изменять правила в любой момент.
-- Децентрализованные протоколы (Matrix, XMPP, SimpleX, Session) решают приватность, но не дают встроенного ИИ — пользователям приходится ходить в корпоративные API (OpenAI, Google), где промпты уходят третьим лицам.
-- Децентрализованные ИИ-сети (Bittensor, Render, Akash, io.net) обладают вычислениями, но слабым массовым спросом: экономика живёт на спекуляциях.
-- Пользователь платит дважды: деньгами за подписку и данными за «бесплатный» ИИ.
+Black Hole is an open decentralized protocol and messenger in which:
 
-### 2.2. Видение Black Hole
-- **Приватность по умолчанию**: E2EE для всех сообщений и всех ИИ-запросов. Запрос к модели шифруется так, что нода-исполнитель получает минимум метаданных.
-- **ИИ как коммунальная услуга**: сеть нод с GPU «под капотом» у мессенджера. Пользователь платит токеном за токены генерации; владелец GPU зарабатывает токеном за полезную работу.
-- **Бесплатный базовый уровень**: небольшие запросы оплачиваются внутренним subsidy-пулом сети, чтобы продукт был бесплатным для рядового пользователя.
-- **Открытый протокол**: спецификация публична, клиенты и ноды могут писать любые команды.
+1. **Communication belongs to users**: there is no central server; an account is a key pair; conversations are end-to-end encrypted (E2EE).
+2. **Artificial intelligence is built into the protocol**, not bolted on top: every user can run inference tasks (text generation, translation, summarization, transcription) through a network of decentralized nodes.
+3. **Computation is provided by network participants** ("miners") who run AI models on their GPUs and earn rewards in the native token **BHT (Black Hole Token)**.
+4. **A native blockchain** maintains the ledger: identities, the node registry, escrow settlement for compute, reputation, and voting.
 
-### 2.3. Почему «Black Hole»
-Метафора: информация падает в чёрную дыру — к получателю, но не наблюдателю. Горизонт событий = граница E2EE: за ней физика (математика) запрещает утечку.
+The key novelty compared to existing projects: we are not building "yet another GPU marketplace" (Render, Akash) or "yet another machine-learning network" (Bittensor), but connecting a messenger to the compute market in a way that the messenger creates **continuous internal demand** for inference. This addresses the core ailment of AI networks — the absence of a real consumer of compute.
+
+> **⚠ Important decision of 23.11.2026:** the launch proceeds in stages. First comes the **MVP messenger without a token, mining, or AI** (phone-number registration, E2EE, familiar UX) — the plan is in a separate document, `black-hole-mvp-plan.md`. This whitepaper describes the full vision (phase 2+): it is not cancelled, only postponed beyond the MVP horizon. In case of discrepancies, the MVP plan takes priority.
 
 ---
 
-## 3. Общая архитектура
+## 2. Problem and vision
 
-Протокол строится из шести слоёв:
+### 2.1. Market problems
+- Centralized messengers (WhatsApp, Telegram) own metadata and can change the rules at any moment.
+- Decentralized protocols (Matrix, XMPP, SimpleX, Session) solve privacy but offer no built-in AI — users have to go to corporate APIs (OpenAI, Google), where prompts end up with third parties.
+- Decentralized AI networks (Bittensor, Render, Akash, io.net) have compute but weak mass-market demand: their economics run on speculation.
+- The user pays twice: in money for the subscription and in data for the "free" AI.
+
+### 2.2. The Black Hole vision
+- **Privacy by default**: E2EE for all messages and all AI requests. A model request is encrypted so that the executing node receives a minimum of metadata.
+- **AI as a utility**: a network of GPU nodes "under the hood" of the messenger. The user pays in tokens for generated tokens; the GPU owner earns tokens for useful work.
+- **A free basic tier**: small requests are covered by the network's internal subsidy pool, so the product remains free for the average user.
+- **An open protocol**: the specification is public; clients and nodes may be built by any team.
+
+### 2.3. Why "Black Hole"
+The metaphor: information falls into a black hole — toward the recipient, but not toward an observer. The event horizon is the E2EE boundary: beyond it, physics (mathematics) forbids leakage.
+
+---
+
+## 3. General architecture
+
+The protocol consists of six layers:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  L6  ПРИЛОЖЕНИЯ     клиенты: мобильный, десктоп, web, боты  │
+│  L6  APPLICATIONS   clients: mobile, desktop, web, bots     │
 ├─────────────────────────────────────────────────────────────┤
-│  L5  СООБЩЕНИЯ      комнаты, группы, истории, calls (позже) │
+│  L5  MESSAGING      rooms, groups, histories, calls (later) │
 ├─────────────────────────────────────────────────────────────┤
-│  L4  ШИФРОВАНИЕ     MLS-сессии, изоляция метаданных         │
+│  L4  ENCRYPTION     MLS sessions, metadata isolation        │
 ├─────────────────────────────────────────────────────────────┤
-│  L3  ТРАНСПОРТ      P2P + relay-узлы, onion-опционально     │
+│  L3  TRANSPORT      P2P + relay nodes, onion optional       │
 ├─────────────────────────────────────────────────────────────┤
-│  L2  ИДЕНТИЧНОСТЬ   DID-ключи, порталы, no-phone-no-email   │
+│  L2  IDENTITY       DID keys, aliases, no-phone-no-email    │
 ├─────────────────────────────────────────────────────────────┤
-│  L1  РАСЧЁТЫ        блокчейн BHT: реестр нод, escrow, PoUW  │
+│  L1  SETTLEMENT     BHT blockchain: node registry, escrow, PoUW │
 └─────────────────────────────────────────────────────────────┘
-        + L2.5  AI-COMPUTE LAYER (поперечный слой вычислений)
+        + L2.5  AI-COMPUTE LAYER (cross-cutting compute layer)
 ```
 
 ---
 
-## 4. Слой 1. Блокчейн и расчёты
+## 4. Layer 1. Blockchain and settlement
 
-### 4.1. Базис
-- **Не пишем блокчейн с нуля.** Основа — фреймворк **Substrate** (Rust): готовый консенсус, сеть, аккаунты, runtime-модули. Альтернатива — Cosmos SDK. Решение фиксируется на этапе MVP, но по умолчанию — Substrate (так построен Bittensor, проверено в продакшене).
-- **Консенсус**: PoS (BABE+GRANDPA в Substrate) для безопасности цепи + **отдельный слой учёта полезной работы (PoUW)**: награды за ИИ-инференс фиксируются в runtime-паллете «compute».
+### 4.1. Foundation
+- **We are not writing a blockchain from scratch.** The base is the **Substrate** framework (Rust): ready-made consensus, networking, accounts, runtime modules. An alternative is the Cosmos SDK. The decision is fixed at the MVP stage; the default is Substrate (this is what Bittensor is built on, production-proven).
+- **Consensus**: PoS (BABE+GRANDPA in Substrate) for chain security plus **a separate layer accounting for useful work (PoUW)**: rewards for AI inference are recorded in the "compute" runtime pallet.
 
-### 4.2. Что хранится в цепи
-| Объект | Пример | Размер |
+### 4.2. What is stored on-chain
+| Object | Example | Size |
 |---|---|---|
-| Идентичности | DID + публичный ключ | байты |
-| Реестр нод | адрес, GPU-профиль, стейк, attestations | килобайты |
-| Задачи compute | хеш промпта-обязательства, цена, статус | байты |
-| Расчёты | перевод, escrow, burn | байты |
-| Репутация | корневой хеш-score нод | байты |
+| Identities | DID + public key | bytes |
+| Node registry | address, GPU profile, stake, attestations | kilobytes |
+| Compute tasks | prompt-commitment hash, price, status | bytes |
+| Settlements | transfer, escrow, burn | bytes |
+| Reputation | root score hash of nodes | bytes |
 
-Тексты сообщений, промпты и ответы в цепь **не попадают** — только хеши и обязательства. Это критично для приватности и размера цепи.
+Message texts, prompts and responses **never go on-chain** — only hashes and commitments. This is critical for privacy and for chain size.
 
-### 4.3. Модули runtime (Substrate pallets)
-1. `pallet-identity` — DID-реестр, вывод новых ключей (ротация), анти-спам-депозит.
-2. `pallet-nodes` — регистрация compute-нод, стейкинг, attestations, слэшинг.
-3. `pallet-compute-market` — приём заявок на инференс, escrow, расчёты, оспаривание (см. §8).
-4. `pallet-rewards` — эмиссия за полезную работу, распределение.
-5. `pallet-gov` — ончейн-голосование: параметры комиссий, реестр моделей, upgrade цепи.
-6. `pallet-subsidy` — пул бесплатного инференса для базовых действий пользователей.
-
----
-
-## 5. Слой 2. Идентичность
-
-- **Без телефона, без e-mail.** Аккаунт = пара ключей (Ed25519 / X25519). Отображаемое имя и аватар — опциональны.
-- **DID-формат**: `did:bh:<chain-id>:<pubkey-hash>` — совместим с W3C DID.
-- **Кросс-девайс**: резервная фраза (BIP-39-совместимая) + экспорт зашифрованного бэкапа состояния MLS-групп.
-- **Ротация ключей**: протокол поддерживает замену подписывающего ключа без потери аккаунта (событие ротации пишется в цепь).
-- **Анти-спам**: микродепозит за учётную запись (возвращается при «сжигании» аккаунта) + rate-limit по репутации. Сим-карт нет — защита от ферм фейков через экономику, а не через телефон.
-- **Порты-алиасы**: возможность привязать человекочитаемое имя `@alice` к DID через регистрацию (платную, с burned-сбором) — опция, не обязательность.
+### 4.3. Runtime modules (Substrate pallets)
+1. `pallet-identity` — DID registry, key rotation, anti-spam deposit.
+2. `pallet-nodes` — compute-node registration, staking, attestations, slashing.
+3. `pallet-compute-market` — intake of inference requests, escrow, settlement, disputes (see §8).
+4. `pallet-rewards` — emission for useful work, distribution.
+5. `pallet-gov` — on-chain voting: fee parameters, model registry, chain upgrades.
+6. `pallet-subsidy` — the free-inference pool for basic user actions.
 
 ---
 
-## 6. Слой 3. Транспорт и маршрутизация
+## 5. Layer 2. Identity
 
-### 6.1. Роли узлов
-| Роль | Что делает | Требования |
+- **No phone, no e-mail.** An account = a key pair (Ed25519 / X25519). Display name and avatar are optional.
+- **DID format**: `did:bh:<chain-id>:<pubkey-hash>` — W3C DID compatible.
+- **Cross-device**: a recovery phrase (BIP-39-compatible) + export of an encrypted backup of MLS group state.
+- **Key rotation**: the protocol supports replacing the signing key without losing the account (the rotation event is written to the chain).
+- **Anti-spam**: a micro-deposit per account (refunded when the account is "burned") + reputation-based rate limits. There are no SIM cards — protection against fake farms is economic rather than phone-based.
+- **Name aliases**: optionally bind a human-readable name `@alice` to a DID via paid registration (with a burned fee) — an option, not an obligation.
+
+---
+
+## 6. Layer 3. Transport and routing
+
+### 6.1. Node roles
+| Role | What it does | Requirements |
 |---|---|---|
-| **Relay-нода** | пересылает и кеширует зашифрованные сообщения, очередь доставки офлайн-получателям | минимальная (1 CPU, 2 GB) |
-| **Compute-нода (майнер)** | выполняет ИИ-инференс | GPU (от 8 GB VRAM) |
-| **Archival-нода** | хранит полную цепь и историю комнат с согласия участников | большой диск |
-| **Bridge-нода** | мосты в Matrix/XMPP/SMTP | CPU |
-| **Bootstrap-нода** | discovers-точки для новых узлов (аналог DNS-сиды) | статический IP |
+| **Relay node** | forwards and caches encrypted messages; delivery queue for offline recipients | minimal (1 CPU, 2 GB) |
+| **Compute node (miner)** | runs AI inference | GPU (8 GB VRAM or more) |
+| **Archival node** | stores the full chain and room history with the participants' consent | large disk |
+| **Bridge node** | bridges to Matrix/XMPP/SMTP | CPU |
+| **Bootstrap node** | discovery points for new nodes (an analogue of DNS seeds) | static IP |
 
-Любая нода может совмещать роли. Комиссия сети распределяется по ролям пропорционально работе.
+Any node may combine roles. The network fee is distributed across roles proportionally to the work.
 
-### 6.2. Доставка сообщений
-- Транспорт по умолчанию: QUIC поверх libp2p (устойчивость к NAT, мульти-платформенность).
-- **Модель «почтовых ящиков»**: если получатель офлайн, сообщение лежит зашифрованным у его relay-нод (срок хранения с оплатой в BHT, базовый объём бесплатен).
-- **Onion-режим (опция)**: маршрутизация через 3 relay-нод, чтобы домашняя relay не видела корреспондента. Метаданные минимизируются: relay знает только предыдущий и следующий хоп.
-- **Офлайн-фича**: P2P-передача по Bluetooth/LAN (как Briar) — сообщения уходят в очередь и досылаются, когда появляется связь.
+### 6.2. Message delivery
+- Default transport: QUIC over libp2p (NAT resilience, cross-platform).
+- **The "mailbox" model**: if the recipient is offline, the message rests encrypted on their relay node (retention is paid in BHT; a basic quota is free).
+- **Onion mode (optional)**: routing through 3 relay nodes so that the home relay cannot see the correspondent. Metadata is minimized: a relay knows only the previous and the next hop.
+- **Offline feature**: P2P transfer over Bluetooth/LAN (as in Briar) — messages go into a queue and are delivered once a connection appears.
 
-### 6.3. Дискавери
-1. Bootstrap-список зашит в клиент.
-2. DHT (Kademlia) для поиска нод по публичному ключу.
-3. Ончейн-реестр relay-нод (с репутацией) — устойчив к подмене.
-
----
-
-## 7. Слой 4. Шифрование
-
-- **Базовый стандарт: MLS (Messaging Layer Security, IETF RFC 9420)** — современный групповой E2EE с эффективным ротой ключей для больших групп. Это осознанный выбор вместо самодельного ratchet: MLS уже принят индустрией (внедряется в Apple/Google-эко).
-- **Личные чаты**: 1:1 сессии MLS-совместимы, с Perfect Forward Secrecy.
-- **ИИ-запросы**: промпт шифруется дважды — (1) на ключе сессии E2EE (для истории), (2) на ключе-однодневке для compute-нод. Compute-нода получает одноразовый шифрованный запрос и не имеет доступа к истории переписки.
-- **Аттестация нод**: клиент проверяет attestation (см. §8) прежде чем отправлять промпт.
-- **Запрет самоизобретённой криптографии**: только аудируемые примитивы (X25519, Ed25519, AES-256-GCM / ChaCha20-Poly1305, HKDF). Постквантовый обмен ключами (ML-KEM) — в roadmap.
+### 6.3. Discovery
+1. A bootstrap list is baked into the client.
+2. DHT (Kademlia) for finding nodes by public key.
+3. An on-chain registry of relay nodes (with reputation) — resistant to spoofing.
 
 ---
 
-## 8. AI-Compute Layer (сердце проекта)
+## 7. Layer 4. Encryption
 
-### 8.1. Жизненный цикл задачи
+- **The base standard: MLS (Messaging Layer Security, IETF RFC 9420)** — modern group E2EE with efficient key rotation for large groups. A deliberate choice instead of a homegrown ratchet: MLS is already being adopted by the industry (rolling out across the Apple/Google ecosystems).
+- **Private chats**: 1:1 sessions are MLS-compatible, with Perfect Forward Secrecy.
+- **AI requests**: the prompt is encrypted twice — (1) with the E2EE session key (for history), (2) with an ephemeral key for the compute node. The compute node receives a one-time encrypted request and has no access to the conversation history.
+- **Node attestation**: the client verifies the attestation (see §8) before sending a prompt.
+- **No homemade cryptography**: only audited primitives (X25519, Ed25519, AES-256-GCM / ChaCha20-Poly1305, HKDF). Post-quantum key exchange (ML-KEM) is on the roadmap.
+
+---
+
+## 8. AI-Compute Layer (the heart of the project)
+
+### 8.1. Task lifecycle
 
 ```
-Пользователь          Клиент           Сеть                 Блокчейн
-    │  пишет боту/ассистенту │              │                      │
+User                Client            Network              Blockchain
+    │  writes to the bot/assistant │              │                      │
     ├────────────────────────►              │                      │
-    │                        ├─ формирует ComputeTask (JSON)      │
-    │                        ├────────────► шедулер подбирает ноду│
+    │                        ├─ builds a ComputeTask (JSON)        │
+    │                        ├────────────► the scheduler picks a node │
     │                        │              ├─ escrow BHT ────────►│
-    │                        │              ├─ шифрует промпт ключом ноды
-    │                        │◄─ результат + attestation ── нода  │
-    │  ◄── ответ (E2EE) ─────┤              │                      │
-    │                        │              │ settlement (3 мин)──►│
-    │                        │              │   спор? ─► challenge │
+    │                        │              ├─ encrypts the prompt with the node key
+    │                        │◄─ result + attestation ── node     │
+    │  ◄── response (E2EE) ──┤              │                      │
+    │                        │              │ settlement (3 min)──►│
+    │                        │              │   dispute? ─► challenge │
 ```
 
-**ComputeTask (JSON, эскиз):**
+**ComputeTask (JSON, sketch):**
 ```json
 {
   "task_id": "0x…",
@@ -169,193 +171,193 @@ Black Hole — открытый децентрализованный прото�
 }
 ```
 
-### 8.2. Модели и реестр
-- Модели публикуются как контейнеры с хешем весов. Хеш пишется в on-chain-реестр моделей (через governance).
-- Майнер ставит модель в очередь задач, клиент выбирает: минимальная цена / максимальная скорость / только TEE-ноды.
-- Политика моделей на этапе запуска: **только open-weights** (Llama, Mistral, Qwen, Whisper и т. п.) — нулевая стоимость лицензий, публичный хеш весов, отсутствие телеметрии разработчика. Закрытые/платные модели в MVP-реестр не попадают; в перспективе — отдельный канал с договорами и escrow весов.
+### 8.2. Models and the registry
+- Models are published as containers with a weights hash. The hash is written to the on-chain model registry (via governance).
+- A miner queues a model for tasks; the client chooses: lowest price / highest speed / TEE-only nodes.
+- Model policy at launch: **open-weights only** (Llama, Mistral, Qwen, Whisper, etc.) — zero licensing cost, a public weights hash, no developer telemetry. Closed/paid models do not enter the MVP registry; in the future — a separate channel with contracts and weights escrow.
 
-### 8.3. Верификация — три режима
-Проблема: как убедиться, что нода реально прогнала заявленную модель, а не вернула фальсификат?
+### 8.3. Verification — three modes
+The problem: how to make sure a node actually ran the claimed model rather than returning a forgery?
 
-| Режим | Механика | Стоимость оверхеда | Где применяется |
+| Mode | Mechanics | Overhead cost | Where applied |
 |---|---|---|---|
-| **TEE** | нода исполняет модель в доверенной среде (например, confidential computing NVIDIA H100/H200 или Intel TDX) и прикладывает аппаратную аттестацию; клиент проверяет quote до отправки промпта | ~5% латентности | базовый режим для платных задач |
-| **opML (optimistic)** | результат публикуется с 3-минутным окном оспаривания; рандомные 2–3 ноды-чекеры по требованию повторяют задачу; при расхождении — слэшинг стейка ноды | почти ноль, платят только чекеры | дешёвые/массовые задачи |
-| **zkML (spot-checks)** | выборочные zk-доказательства корректности инференса для малых моделей (до ~10M параметров практично сегодня) | высокие издержки доказывания | критичные задачи, аудит |
+| **TEE** | the node runs the model in a trusted environment (e.g., NVIDIA H100/H200 confidential computing or Intel TDX) and attaches a hardware attestation; the client verifies the quote before sending the prompt | ~5% latency | the basic mode for paid tasks |
+| **opML (optimistic)** | the result is published with a 3-minute dispute window; 2–3 random checker nodes re-run the task on demand; on a mismatch — the node's stake is slashed | nearly zero; only checkers are paid | cheap/mass tasks |
+| **zkML (spot checks)** | selective zk-proofs of inference correctness for small models (up to ~10M parameters is practical today) | high proving costs | critical tasks, audits |
 
-**Экономика споров:** нода-исполнитель замораживает стейк. Ложный результат → 50% стейка сжигается, 50% уходит чекерам и пострадавшему. Ложное обвинение → штраф обвинителю. Задача оборачивается в «спорную» с вероятностью p (параметр governance).
+**Dispute economics:** the executing node freezes a stake. A false result → 50% of the stake is burned, 50% goes to the checkers and the injured party. A false accusation → the accuser is penalized. A task is flagged as "disputed" with probability p (a governance parameter).
 
-**Практический компромисс:** для LLM больших размеров zkML пока непрактичен (доказательства для 13B-модели занимают десятки минут, для 70B+ — вне ближайшей досягаемости), поэтому рабочая связка в MVP — **TEE для дорогих задач + opML для массовых + zkML для малых моделей и точечных проверок**. По мере созревания zkML-инструментария доля zk-проверок растёт.
+**The practical compromise:** for large LLMs, zkML is still impractical (proofs for a 13B model take tens of minutes; for 70B+ it is beyond near-term reach), so the working combination for the MVP is **TEE for expensive tasks + opML for mass tasks + zkML for small models and spot checks**. As the zkML tooling matures, the share of zk checks grows.
 
-### 8.4. Приватность ИИ-запросов
-- Промпт шифруется на одноразовом ключе ноды (X25519 ECDH) → нода видит запрос, но не историю.
-- Метаданные дополнительно размываются: запрос попадает в батч из N≥8 одновременных задач, нода не знает, чей именно.
-- **TEE-режим строгой приватности**: промпт расшифровывается только внутри анклава, даже нода не видит его в открытом виде (для чувствительных задач).
+### 8.4. Privacy of AI requests
+- The prompt is encrypted with the node's one-time key (X25519 ECDH) → the node sees the request but not the history.
+- Metadata is additionally blurred: a request lands in a batch of N≥8 concurrent tasks; the node cannot tell whose it is.
+- **TEE strict-privacy mode**: the prompt is decrypted only inside the enclave — even the node never sees it in the clear (for sensitive tasks).
 
-### 8.5. Пулы вычислений (Compute Pools)
+### 8.5. Compute Pools
 
-Майнер работает в одном из двух режимов: **соло-нода** или **участник пула**. Пул — координированная группа compute-нод под одним оператором; аналог майнинг-пула из PoW, но для полезных вычислений.
+A miner works in one of two modes: a **solo node** or a **pool member**. A pool is a coordinated group of compute nodes under a single operator; it is analogous to a PoW mining pool, but for useful computation.
 
-**Анатомия пула:**
-- **Оператор пула** — запускает coordinator-ноду: принимает задачи из шедулера сети, распределяет их по нодам пула, агрегирует результаты, публикует доказательства работы.
-- **Ноды пула** — работают через оператора, получают долю награды пропорционально подтверждённой работе (share-based учёт, как в классических пулах).
-- **Регистрация пула в цепи**: ончейн-запись с профилем (модели, типы GPU, политика приватности: TEE-only / регион / SLA), стейк оператора, комиссия пула (потолок 5%, параметр governance).
+**Pool anatomy:**
+- **Pool operator** — runs a coordinator node: accepts tasks from the network scheduler, distributes them across the pool's nodes, aggregates results, publishes proofs of work.
+- **Pool nodes** — work through the operator and receive a share of the reward proportional to verified work (share-based accounting, as in classic pools).
+- **On-chain pool registration**: an on-chain record with a profile (models, GPU types, privacy policy: TEE-only / region / SLA), the operator's stake, and the pool fee (capped at 5%, a governance parameter).
 
-**Зачем суммировать мощности:**
-- **Большие модели**: инференс LLM 70B+ шардируется между нодами пула (tensor/pipeline parallel) — соло-нода с 8 GB VRAM участвует в кластере, которого в одиночку не хватило бы.
-- **Батчинг**: пул агрегирует мелкие запросы пользователей в батчи — растёт утилизация GPU и падает цена токена инференса.
-- **SLA и failover**: задача, не обработанная нодой, мгновенно переезжает внутри пула — для пользователя сбой ноды невидим.
-- **Кеширование**: общие KV-кеш префиксов и кеш весов на уровне пула.
+**Why pool capacities together:**
+- **Large models**: inference of 70B+ LLMs is sharded across the pool's nodes (tensor/pipeline parallelism) — a solo node with 8 GB of VRAM participates in a cluster it could never sustain alone.
+- **Batching**: the pool aggregates small user requests into batches — GPU utilization rises and the per-token inference price falls.
+- **SLA and failover**: a task that a node fails is instantly retried within the pool — for the user, a node failure is invisible.
+- **Caching**: shared KV-prefix caches and weights caches at the pool level.
 
-**Экономика пула:**
-- Награда за задачу: escrow → пул → распределение по долям подтверждённой работы за период минус комиссия оператора.
-- Честность: чекеры сети проверяют результаты пула как обычной ноды; при фальсификате слэшится стейк оператора и доля нод, виновных по share-логу.
+**Pool economics:**
+- Reward per task: escrow → pool → distribution proportional to verified work over the period, minus the operator's fee.
+- Honesty: network checkers verify a pool's results as they would any node's; in case of falsification, the operator's stake is slashed along with the shares of the nodes implicated by the share log.
 
-**Защита от централизации пулов:** ограничение доли одного пула в наградах эпохи (стартово 15%, параметр governance) — сверх порога награда пула уменьшается по убывающему множителю. Плюс переключение пулов для майнера — одна кнопка, без потери репутации ноды.
+**Protection against pool centralization:** a cap on any single pool's share of epoch rewards (initially 15%, a governance parameter) — above the threshold, the pool's reward is reduced by a decreasing multiplier. Plus one-click switching between pools for a miner, with no loss of node reputation.
 
-**Подключиться к чужому пулу или создать свой:**
-- Подключение: нулевые затраты на шедулинг, минус комиссия пула (1–5%) — путь одиночного майнера.
-- Свой пул: оператор привлекает ноды, держит coordinator-инфраструктуру и получает комиссию с чужой работы — это бизнес-роль; входной порог: стейк оператора + SLA-обязательства.
+**Join someone else's pool or create your own:**
+- Joining: zero scheduling overhead, minus the pool fee (1–5%) — the path of a solo miner.
+- An own pool: the operator recruits nodes, maintains the coordinator infrastructure and earns a fee on other people's work — a business role; the entry threshold: an operator stake + SLA commitments.
 
-### 8.6. Idle Work Layer: свободные мощности работают на проект
+### 8.6. Idle Work Layer: idle capacity works for the project
 
-Когда спрос на инференс ниже предложения (ночь, выходные, ранняя стадия сети), GPU майнеров простаивают — и экономика майнера рушится. Вместо «пустого майнинга» idle-мощности сети направляются на развитие самого Black Hole: анализ и улучшение протокола, блокчейна, клиентов и моделей.
+When demand for inference is below supply (nights, weekends, the early stage of the network), miners' GPUs stand idle — and the miner's economics collapse. Instead of "empty mining", the network's idle capacity is directed at developing Black Hole itself: analyzing and improving the protocol, the blockchain, the clients and the models.
 
-**Каталог задач idle-слоя:**
-1. **Безопасность**: fuzzing consensus- и runtime-кода, статический анализ, поиск уязвимостей в клиентах и нодах, атаки на тестовую сеть с оплатой за подтверждённый эксплойт.
-2. **Код**: LLM-ревью pull-request'ов, генерация тестов, рефакторинг-предложения, поиск расхождений кода со спецификацией BHIP.
-3. **Модели**: дистилляция и квантизация моделей под дешёвые GPU, бенчмарки производительности нод, fine-tune на публичных данных с согласия участников (opt-in + дифференциальная приватность).
-4. **Протокол**: симуляции экономики (шедулер, burn-and-mint, аукционы), верификация спецификаций, оптимизация шедулинга.
-5. **Экосистема**: перевод и вычитка документации, валидация клиентских сборок.
+**The idle-layer task catalog:**
+1. **Security**: fuzzing of the consensus and runtime code, static analysis, vulnerability hunting in clients and nodes, attacks on the testnet with payment for a confirmed exploit.
+2. **Code**: LLM review of pull requests, test generation, refactoring proposals, finding discrepancies between the code and BHIP specifications.
+3. **Models**: distillation and quantization of models for cheap GPUs, node performance benchmarks, fine-tuning on public data with the participants' consent (opt-in + differential privacy).
+4. **Protocol**: economics simulations (scheduler, burn-and-mint, auctions), verification of specifications, scheduling optimization.
+5. **Ecosystem**: translation and proofreading of documentation, validation of client builds.
 
-**Верификация idle-работы — обязательна, иначе это способ печатать токен:**
-- *Детерминированные задачи* (fuzzing, тесты, статический анализ): результат воспроизводим, чекеры повторяют его за минуты — верификация дешёвая.
-- *Креативные задачи* (LLM-ревью, предложения по улучшению): двойной контур — другие idle-ноды ранжируют находки, финальное принятие — через human-review и on-chain governance (модель соревнования майнеров и оценки валидаторов, как в Bittensor). За процесс не платим — только за принятый результат: подтверждённый баг, влитый PR, пройденный бенчмарк.
+**Verification of idle work is mandatory — otherwise this is a way of minting tokens:**
+- *Deterministic tasks* (fuzzing, tests, static analysis): the result is reproducible; checkers repeat it in minutes — verification is cheap.
+- *Creative tasks* (LLM reviews, improvement proposals): a double loop — other idle nodes rank the findings; final acceptance goes through human review and on-chain governance (a miners-competition / validator-scoring model, as in Bittensor). We do not pay for the process — only for an accepted result: a confirmed bug, a merged PR, a passed benchmark.
 
-**Экономическая дисциплина idle-слоя:**
-- Idle-награда ≤ 35% ставки инференса: реальные запросы пользователей всегда приоритетнее для ноды.
-- Годовой idle-бюджет эмиссии ограничен (стартово 10% годовой эмиссии, параметр governance) — само-улучшение не превращается в бесконечный насос эмиссии.
-- Оценка полезности пересматривается governance: задачи, не дающие принятых результатов N месяцев подряд, снимаются с контура награды.
+**The idle layer's economic discipline:**
+- The idle reward is ≤ 35% of the inference rate: real user requests always take priority for a node.
+- The annual idle budget of the emission is capped (initially 10% of the annual emission, a governance parameter) — self-improvement must not turn into an endless emission pump.
+- Utility is re-evaluated by governance: task types that produce no accepted results for N consecutive months are removed from the reward loop.
 
-**Границы автономии ИИ (жёсткие):**
-- ИИ анализирует, предлагает, оптимизирует и верифицирует — но любой патч в протокол, клиенты или реестр моделей идёт через PR + человеческое ревью + on-chain governance.
-- Доступ к продакшн-инфраструктуре, ключам и мастер-весам фундаментальных моделей — только у людей.
-- Обучение на переписке пользователей запрещено без явного opt-in; приватность сообщений — базовый принцип протокола, idle-слой не может её обходить.
+**Hard limits on AI autonomy:**
+- The AI analyzes, proposes, optimizes and verifies — but any patch to the protocol, clients or the model registry goes through PR + human review + on-chain governance.
+- Access to production infrastructure, keys and the master weights of the foundational models — humans only.
+- Training on user conversations is forbidden without an explicit opt-in; message privacy is a core principle of the protocol, and the idle layer cannot bypass it.
 
 ---
 
-## 9. Токеномика: BHT (Black Hole Token)
+## 9. Tokenomics: BHT (Black Hole Token)
 
-### 9.1. Роли токена
-1. **Средство расчёта** за инференс (обязательный расчётный токен сети).
-2. **Вознаграждение** майнеров и relay-нод за полезную работу.
-3. **Стейк** нод (SLA-гарантии и слэшинг).
-4. **Голосование** в governance.
+### 9.1. The role of the token
+1. **A settlement unit** for inference (the network's mandatory settlement token).
+2. **A reward** for miners and relay nodes for useful work.
+3. **A stake** for nodes (SLA guarantees and slashing).
+4. **Voting** in governance.
 
-### 9.2. Эмиссия и сжигание
-- **Фиксированный максимум**: 1 000 000 000 BHT.
-- **Эмиссия** — только за верифицированную полезную работу (инференс, relay-работа), по убывающей кривой (аналог Bittensor: halving-циклы).
-- **Burn-and-mint**: часть платы за инференс сжигается. Правило: когда спрос на вычисления превышает предложение мощностей → fee сжигается сильнее → дефляционное давление; когда мощностей избыток → эмиссия за работу приостанавливается. Это защита от «пустой эмиссии» и главный экономический контур.
-- **Subsidy-пул**: 5% эмиссии резервируется на бесплатный базовый инференс для обычных пользователей.
+### 9.2. Emission and burning
+- **A fixed maximum**: 1,000,000,000 BHT.
+- **Emission** — only for verified useful work (inference, relay work), on a decreasing curve (analogous to Bittensor: halving cycles).
+- **Burn-and-mint**: part of the inference fee is burned. The rule: when demand for compute exceeds the supply of capacity → the fee is burned more aggressively → deflationary pressure; when capacity is in surplus → emission for work is suspended. This is the protection against "empty emission" and the main economic circuit.
+- **The subsidy pool**: 5% of the emission is reserved for free basic inference for ordinary users.
 
-### 9.3. Распределение (эскиз, финализируется governance)
-| Доля | Кому | Вестинг |
+### 9.3. Distribution (sketch, finalized by governance)
+| Share | To whom | Vesting |
 |---|---|---|
-| 40% | майнеры и relay-ноды (эмиссия на 10 лет) | по факту работы |
-| 15% | фонд протокола (разработка, аудит, гранты) | 4 года, линейно |
-| 10% | команда | 4 года, cliff 1 год |
-| 15% | ранние инвесторы / прайс-сейл | 2–3 года |
-| 10% | резерв ликвидности и DEX | прогрессивно |
-| 10% | сообщество (airdrop, bounty, бета-тестеры) | сразу |
+| 40% | miners and relay nodes (emission over 10 years) | as work is done |
+| 15% | the protocol foundation (development, audits, grants) | 4 years, linear |
+| 10% | the team | 4 years, 1-year cliff |
+| 15% | early investors / private sale | 2–3 years |
+| 10% | liquidity reserve and DEX | progressive |
+| 10% | the community (airdrop, bounties, beta testers) | immediately |
 
-### 9.4. Экономический баланс
-Цена инференса в BHT привязана к реальным издержкам майнера (электричество, амортизация GPU) через рыночный аукцион заявок, а не к фиксированному курсу — это защищает от разрыва между «стоимостью вычислений» и «спекулятивной ценой токена».
+### 9.4. Economic balance
+The price of inference in BHT is tied to the miner's real costs (electricity, GPU depreciation) through a market auction of requests, rather than to a fixed exchange rate — this protects against a gap between "the cost of compute" and "the speculative token price".
 
 ---
 
-## 10. Модель безопасности
+## 10. Security model
 
-### 10.1. Угрозы и контрмеры
-| Угроза | Контрмера |
+### 10.1. Threats and countermeasures
+| Threat | Countermeasure |
 |---|---|
-| Подмена ноды / Sybil | стейкинг + TEE-аттестация + репутация |
-| Фальсификация инференса | escrow + чекеры + слэшинг |
-| Перехват сообщений | E2EE MLS, PFS |
-| Корреляция метаданных | onion-режим, батчинг, минимальные логи |
-| Attack 51% цепи | PoS-стейк + slashing |
-| Компрометация клиента | подписанные сборки, reproducible builds, публичный код |
-| Спам | микродепозит аккаунта, репутационные квоты |
-| Слив промптов через модель | только open-weights модели с гарантией отсутствия телеметрии; TEE для чувствительного |
+| Node spoofing / Sybil | staking + TEE attestation + reputation |
+| Falsified inference | escrow + checkers + slashing |
+| Message interception | E2EE MLS, PFS |
+| Metadata correlation | onion mode, batching, minimal logging |
+| A 51% attack on the chain | PoS stake + slashing |
+| Client compromise | signed builds, reproducible builds, public code |
+| Spam | an account micro-deposit, reputation quotas |
+| Prompt leakage through the model | open-weights models only, with a guarantee of no telemetry; TEE for sensitive tasks |
 
-### 10.2. Принципы
-- Никакой телеметрии по умолчанию. Аналитика — только opt-in и обезличенная.
-- Открытый код клиентов и нод. Нода без открытого кода не получает TEE-доверие.
-- External audit перед mainnet: криптография, смарт-контракты, протокол нод.
+### 10.2. Principles
+- No telemetry by default. Analytics — opt-in and anonymized only.
+- Open source for clients and nodes. A node without open source gets no TEE trust.
+- An external audit before mainnet: cryptography, smart contracts, the node protocol.
 
 ---
 
-## 11. Сравнение с аналогами
+## 11. Comparison with peers
 
-| Критерий | Black Hole | Matrix/Element | Session | Bittensor | Render/Akash |
+| Criterion | Black Hole | Matrix/Element | Session | Bittensor | Render/Akash |
 |---|---|---|---|---|---|
-| Децентрализация | да | да (федерация) | да (узлы) | да | да |
-| E2EE по умолчанию | да | да (личные) | да | — | — |
-| Регистрация | в MVP — по номеру телефона (номер не светится в чатах); телефон — «дверь», идентификатор — ключ | зависит от сервера | без телефона | — | — |
-| Встроенный ИИ | да, через сеть | нет | нет | ИИ без мессенджера | нет |
-| Токен за работу | да (PoUW) | нет | да (Oxen) | да (TAO) | да |
-| Массовый спрос на compute | да (мессенджер) | — | — | слабый | средний |
+| Decentralization | yes | yes (federation) | yes (nodes) | yes | yes |
+| E2EE by default | yes | yes (private chats) | yes | — | — |
+| Registration | in the MVP — by phone number (the number is not exposed in chats); the phone is the "door", the identifier is the key | depends on the server | no phone | — | — |
+| Built-in AI | yes, via the network | no | no | AI without a messenger | no |
+| Token for work | yes (PoUW) | no | yes (Oxen) | yes (TAO) | yes |
+| Mass demand for compute | yes (the messenger) | — | — | weak | medium |
 
 ---
 
-## 12. Дорожная карта
+## 12. Roadmap
 
-### Фаза 1 (актуальная): MVP-мессенджер — см. `black-hole-mvp-plan.md`
-| Фаза | Срок | Результат |
+### Phase 1 (current): the MVP messenger — see `black-hole-mvp-plan.md`
+| Phase | Timeline | Result |
 |---|---|---|
-| **M1. Спецификация** | М1–М2 | Протокол BH v0, прототип relay + CLI-клиент |
-| **M2. Ядро клиента** | М3–М4 | Android + Web: OTP-регистрация, чаты 1:1 E2EE |
-| **M3. Полный MVP** | М5–М6 | Группы, файлы, push, мультимедиа |
-| **M4. Закрытая бета** | М7–М8 | 500–1000 приглашённых, метрики |
-| **M5. Публичный запуск** | М9–М10 | Релиз, политика приватности |
-| **M6. Федерация** | М11–М12 | Открытие реестра relay-серверов |
+| **M1. Specification** | M1–M2 | Protocol BH v0, relay prototype + CLI client |
+| **M2. Client core** | M3–M4 | Android + Web: OTP registration, 1:1 E2EE chats |
+| **M3. Full MVP** | M5–M6 | Groups, files, push, media |
+| **M4. Closed beta** | M7–M8 | 500–1000 invited users, metrics |
+| **M5. Public launch** | M9–M10 | Release, privacy policy |
+| **M6. Federation** | M11–M12 | Opening the relay-server registry |
 
-### Фаза 2 (после устойчивого MVP): полное видение — этот whitepaper
-| Фаза | Срок | Содержание |
+### Phase 2 (after a stable MVP): the full vision — this whitepaper
+| Phase | Timeline | Content |
 |---|---|---|
-| **F1. Спецификация протокола v1** | после M5 | BHIP-документы, SDK |
-| **F2. Блокчейн** | после M6 | Substrate-цепь, pallets identity/nodes/market/rewards, тестовая сеть |
-| **F3. Compute-сеть** | далее | нода-майнер (CUDA/OpenCL, llama.cpp/ONNX), шедулер, TEE-режим, соло-ноды |
-| **F4. ИИ-ассистент на сети** | далее | инференс через compute-сеть, эластичная эмиссия (см. §9) |
-| **F5. Testnet** | далее | публичная тестовая сеть, bounty, внешний аудит, compute-пулы |
-| **F6. Mainnet** | далее | запуск токена, программа майнеров, маркетинг |
-| **F7. Развитие** | далее | iOS-фичи, zkML-доля, мосты, гранты разработчикам |
+| **F1. Protocol spec v1** | after M5 | BHIP documents, SDK |
+| **F2. Blockchain** | after M6 | A Substrate chain, pallets identity/nodes/market/rewards, a test network |
+| **F3. Compute network** | next | A miner node (CUDA/OpenCL, llama.cpp/ONNX), scheduler, TEE mode, solo nodes |
+| **F4. An AI assistant on the network** | next | Inference via the compute network, elastic emission (see §9) |
+| **F5. Testnet** | next | A public test network, bounties, an external audit, compute pools |
+| **F6. Mainnet** | next | Token launch, the miner program, marketing |
+| **F7. Growth** | next | iOS features, the zkML share, bridges, developer grants |
 
 ---
 
-## 13. Открытые вопросы (для проработки на F0–F1)
+## 13. Open questions (to be worked out in F0–F1)
 
-1. Точная модель slashing для ложных результатов инференса LLM (как замерить «правильность» недетерминированной генерации? Вариант: проверка по верифицируемым свойствам — формат, длина, хеш семплов с temperature=0).
-2. Юрисдикция выпуска токена и структура фонда.
-3. Минимальный размер GPU для экономически оправданного участия.
-4. Политика модерации контента в децентрализованной сети (relay-ноды видят только шифротекст; правило «moderation by clients»).
-5. Модель ценообразования аукциона заявок (first-price vs sealed-bid).
-
----
-
-## 14. Глоссарий
-
-- **Compute Pool** — скоординированная группа compute-нод под оператором; награда распределяется по долям подтверждённой работы.
-- **Idle Work Layer** — режим свободных мощностей сети: выполнение задач на развитие самого проекта (аудит, тесты, оптимизация) вместо пустого простоя.
-- **BHT** — Black Hole Token, нативный токен сети.
-- **Compute-нода (майнер)** — участник, предоставляющий GPU для ИИ-инференса.
-- **Relay-нода** — узел маршрутизации зашифрованных сообщений.
-- **MLS** — Messaging Layer Security, стандарт группового шифрования IETF (RFC 9420).
-- **TEE** — Trusted Execution Environment, изолированная аппаратная среда с аттестацией.
-- **opML** — optimistic verification: результат считается верным, если не оспорен за окно времени.
-- **zkML** — zero-knowledge proof корректности инференса.
-- **PoUW** — Proof of Useful Work: консенсусная награда за полезные вычисления вместо хеш-головоломок.
-- **BHIP** — Black Hole Improvement Proposal, процесс стандартизации протокола.
+1. An exact slashing model for false LLM inference results (how do you measure the "correctness" of nondeterministic generation? Option: verification by verifiable properties — format, length, hashes of temperature=0 samples).
+2. The jurisdiction of token issuance and the foundation structure.
+3. The minimum GPU size for economically justified participation.
+4. The content moderation policy in a decentralized network (relay nodes see only ciphertext; the "moderation by clients" rule).
+5. The request-auction pricing model (first-price vs sealed-bid).
 
 ---
 
-*Документ — рабочий черновик. Все параметры (доли эмиссии, сроки, флаги безопасности) подлежат утверждению через governance после запуска.*
+## 14. Glossary
+
+- **Compute Pool** — a coordinated group of compute nodes under an operator; the reward is distributed in proportion to verified work.
+- **Idle Work Layer** — the idle-capacity mode of the network: performing tasks that develop the project itself (audit, tests, optimization) instead of standing empty.
+- **BHT** — the Black Hole Token, the native token of the network.
+- **Compute node (miner)** — a participant providing GPUs for AI inference.
+- **Relay node** — a routing node for encrypted messages.
+- **MLS** — Messaging Layer Security, the IETF group-encryption standard (RFC 9420).
+- **TEE** — Trusted Execution Environment, an isolated hardware environment with attestation.
+- **opML** — optimistic verification: a result counts as correct if it is not disputed within the time window.
+- **zkML** — a zero-knowledge proof of inference correctness.
+- **PoUW** — Proof of Useful Work: a consensus reward for useful computation instead of hash puzzles.
+- **BHIP** — Black Hole Improvement Proposal, the protocol standardization process.
+
+---
+
+*This document is a working draft. All parameters (emission shares, timelines, security flags) are subject to approval through governance after launch.*
