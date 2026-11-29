@@ -1,121 +1,123 @@
-# Black Hole — MVP: Мессенджер
-## План запуска v0.1 (без токена, ИИ и майнинга)
+# Black Hole — MVP: The Messenger
+## Launch plan v0.1 (without a token, AI, or mining)
+
+> 🌐 Русская версия: [black-hole-mvp-plan.ru.md](black-hole-mvp-plan.ru.md)
 
 | | |
 |---|---|
-| **Дата** | 23.11.2026 |
-| **Решение** | MVP — чистый мессенджер с регистрацией по телефону. Коммерция, майнинг и ИИ отложены на последующие фазы (полное видение — в whitepaper). |
-| **Связан с** | docs/black-hole-whitepaper.md (полное видение) |
+| **Date** | 23.11.2026 |
+| **Decision** | The MVP is a pure messenger with phone-number registration. Monetization, mining and AI are postponed to later phases (the full vision is in the whitepaper). |
+| **Related to** | docs/black-hole-whitepaper.md (the full vision) |
 
 ---
 
-## 1. Стратегия: почему так
+## 1. Strategy: why this way
 
-Токен, майнинг и ИИ — это то, что делает проект богатым по замыслу и мёртвым по запуску, если нет продукта и пользователей. Экономика из whitepaper (§9) показывает: сеть окупает майнеров только при сотнях тысяч активных пользователей. Значит, на первом этапе нужно ровно одно — **получить пользователей**.
+A token, mining and AI are what make a project rich in ambition and dead at launch if there is no product or users. The economics in the whitepaper (§9) show: the network pays back the miners only with hundreds of thousands of active users. So the first stage needs exactly one thing — **to get users**.
 
-MVP-формула:
-1. **Знакомый вход**: регистрация по номеру телефона (SMS-код) — как в Signal/Telegram. Ноль обучения для пользователя.
-2. **Ощутимое отличие**: переписка по-настоящему сквозь-зашифрована, номер не светится в чатах, открытый код.
-3. **Ноль крипты в UX**: нет кошельков, токенов и обещаний «майните» — это то, что отпугивает обычных людей.
+The MVP formula:
+1. **A familiar entry**: phone-number registration (an SMS code) — as in Signal/Telegram. Zero learning for the user.
+2. **A tangible difference**: conversations are genuinely end-to-end encrypted, the number is not exposed in chats, open source code.
+3. **Zero crypto in the UX**: no wallets, tokens or "go mining" promises — that is what scares ordinary people away.
 
-Децентрализация в MVP реализуется по-взрослому, но тихо: открытый протокол, возможность поднять свой relay-сервер. Федерация включается после стабилизации MVP.
+Decentralization in the MVP is implemented the grown-up way, but quietly: an open protocol and the ability to run your own relay server. Federation is switched on after the MVP stabilizes.
 
-## 2. Что входит в MVP
+## 2. What goes into the MVP
 
-| Функция | Приоритет |
+| Feature | Priority |
 |---|---|
-| Регистрация по телефону (SMS-OTP) | must |
-| **Контакт-дискавери по телефонной книге**: «кто из моих контактов уже в Black Hole» | must |
-| Приватность номера: скрыт по умолчанию, показ — по выбору (контактам/всем) | must |
-| Чаты 1:1 со сквозным шифрованием (MLS) | must |
-| Групповые чаты (MLS-группы) | must |
-| Обмен файлами и фото | must |
-| Push-уведомления | must |
-| Медиа-хранилище с шифрованием | must |
-| История и синхронизация между устройствами | should |
-| Голос/видео-звонки | v1.1 |
-| Федерация relay-серверов | v1.1 (до запуска — один сервер) |
-| Onion-маршрутизация метаданных | после MVP |
-| ИИ-ассистент, блокчейн, токен | фаза 2 (whitepaper) |
+| Phone registration (SMS OTP) | must |
+| **Address-book contact discovery**: "which of my contacts is already in Black Hole" | must |
+| Number privacy: hidden by default, visibility is a choice (contacts/everyone) | must |
+| 1:1 chats with end-to-end encryption (MLS) | must |
+| Group chats (MLS groups) | must |
+| File and photo sharing | must |
+| Push notifications | must |
+| An encrypted media store | must |
+| History and cross-device sync | should |
+| Voice/video calls | v1.1 |
+| Federation of relay servers | v1.1 (before the launch — one server) |
+| Onion routing of metadata | after the MVP |
+| An AI assistant, blockchain, token | phase 2 (the whitepaper) |
 
-## 3. Архитектура MVP
+## 3. MVP architecture
 
 ```
-Клиент (Android/Web/iOS)          Relay-сервер v0 (Rust/Go)
-┌──────────────────────┐          ┌──────────────────────────┐
-│ MLS-сессии (OpenMLS) │◄──TLS───►│ Доставка сообщений        │
-│ Локальное хранилище  │          │ Очередь офлайн-получателей│
-│ Ключи только локально│          │ Медиа-хранилище (S3-like) │
-└──────────────────────┘          │ OTP-верификация           │
-                                  │ Контакт-дискавери (opt-in)│
-                                  └──────────────────────────┘
+Client (Android/Web/iOS)           Relay server v0 (Rust/Go)
+┌───────────────────────┐          ┌──────────────────────────┐
+│ MLS sessions (OpenMLS)│◄──TLS───►│ Message delivery         │
+│ Local storage         │          │ Offline-recipient queue  │
+│ Keys stay local       │          │ Media store (S3-like)    │
+└───────────────────────┘          │ OTP verification         │
+                                   │ Contact discovery (opt-in)│
+                                   └──────────────────────────┘
 ```
 
-- **Протокол BH v0** — упрощённая версия слоёв L3–L5 из whitepaper: сессии, комнаты, статусы доставки. Спецификация документируется с первого дня — это фундамент будущей федерации и совместимости.
-- **MLS (Messaging Layer Security, RFC 9420)** — групповое шифрование; библиотека OpenMLS (Rust) с биндингами. Проверенное решение вместо самодельной криптографии.
-- **Транспорт**: HTTPS/WebSocket на v0 (простота), libp2p/QUIC — при переходе к федерации.
-- **Push**: FCM (Android), APNs (iOS), Web-Push. Токены push-провайдеров — известное компромиссное место, минимизируем метаданные в пейлоаде.
-- **Хранилище**: Postgres (метаданные), S3-совместимое хранилище (медиа, шифрованное на клиенте).
+- **Protocol BH v0** — a simplified version of layers L3–L5 from the whitepaper: sessions, rooms, delivery statuses. The specification is documented from day one — this is the foundation of the future federation and compatibility.
+- **MLS (Messaging Layer Security, RFC 9420)** — group encryption; the OpenMLS library (Rust) with bindings. A proven solution instead of homemade cryptography.
+- **Transport**: HTTPS/WebSocket at v0 (simplicity), libp2p/QUIC — when moving to federation.
+- **Push**: FCM (Android), APNs (iOS), Web Push. Push-provider tokens are a known compromise point; we minimize the metadata in the payload.
+- **Storage**: Postgres (metadata), S3-compatible storage (media, encrypted on the client).
 
-## 4. Телефон: привязка для удобства, приватность для спокойствия
+## 4. The phone: binding for convenience, privacy for peace of mind
 
-Ключевой сценарий: пользователь ставит приложение, даёт доступ к контактам — и сразу видит, кто из знакомых уже в Black Hole, и пишет ему. Никаких «адресов-ключей» ради первого сообщения. Привязка к номеру — ядро удобства.
+The key scenario: the user installs the app, grants access to contacts — and immediately sees which acquaintances are already in Black Hole, and writes to them. No "key addresses" for the sake of the first message. Phone binding is the core of convenience.
 
-**Как работает дискавери (по умолчанию включён):**
-- При установке клиент запрашивает доступ к контактам и предлагает «находить знакомых» (можно отказаться — тогда добавление вручную по номеру/QR).
-- Клиент отправляет серверу соль+хеши номеров из телефонной книги; сервер возвращает «есть в сети / нет». Сами номера не хранятся — только хеши (peppered, необратимые).
-- Это основной способ начать общение, как в Signal/Telegram — обучение не требуется.
+**How discovery works (on by default):**
+- At install, the client asks for access to contacts and offers to "find acquaintances" (you can decline — then adding manually by number/QR).
+- The client sends the server salt+hashes of the numbers from the address book; the server returns "on the network / not". The numbers themselves are not stored — only hashes (peppered, irreversible).
+- This is the primary way to start a conversation, as in Signal/Telegram — no learning required.
 
-**Видимость собственного номера — настройка пользователя:**
-- По умолчанию: **номер скрыт** — собеседники видят имя и аватар, но не номер.
-- Три режима в настройках: «скрыт» / «виден только контактам» / «виден всем».
-- Доставка сообщений идёт по ключам, не по номеру: с номером «скрыт» общение полноценно, телефон нужен лишь для дискавери и входа.
+**The visibility of your own number is a user setting:**
+- By default: **the number is hidden** — correspondents see the name and the avatar, but not the number.
+- Three modes in the settings: "hidden" / "visible to contacts only" / "visible to everyone".
+- Message delivery goes by keys, not by the number: with the number "hidden", communication is fully functional; the phone is needed only for discovery and sign-in.
 
-**Остальное:**
-- Номер — канал повторной верификации и анти-спама: rate-limit, риск-скоринг (повторные регистрации с одного IP, ферма-паттерны), жалобы.
-- Блокировка/смена SIM ≠ потеря аккаунта: ключи и бэкап живут у пользователя, телефон — лишь «дверь».
-- Хранение: salted hash + pepper, необратимо; опция «удалить номер с сервера» в настройках — привязка сохраняется до следующего входа.
+**The rest:**
+- The number is a channel for re-verification and anti-spam: rate limits, risk scoring (repeat registrations from one IP, farm patterns), reports.
+- Blocking/changing the SIM ≠ losing the account: the keys and the backup live with the user; the phone is merely the "door".
+- Storage: a salted hash + pepper, irreversible; the option "delete the number from the server" in the settings — the binding persists until the next sign-in.
 
-## 5. Стек и бюджет MVP
+## 5. The MVP stack and budget
 
-| Статья | Оценка |
+| Item | Estimate |
 |---|---|
-| SMS-шлюз РФ | ~0,5–1 ₽/SMS → 10 тыс. регистраций ≈ 5–10 тыс. ₽; международные дороже в 2–20 раз — закладывать лимит бесплатных SMS по регионам |
-| Хостинг старта | 3 VPS + S3 + БД ≈ 10–20 тыс. ₽/мес (до 5–10 тыс. DAU) |
-| Push | бесплатно (FCM/APNs) |
-| Аудит безопасности MLS-реализации | обязателен перед публичным запуском, заложить бюджет |
-| Команда-минимум | 1 backend (Rust/Go) + 1 мобильный (Flutter) + дизайнер по договору |
+| A Russian SMS gateway | ~0.5–1 ₽/SMS → 10,000 registrations ≈ RUB 5–10K; international ones are 2–20× more expensive — budget a cap of free SMS by region |
+| Startup hosting | 3 VPS + S3 + a DB ≈ RUB 10–20K/month (up to 5–10K DAU) |
+| Push | free (FCM/APNs) |
+| A security audit of the MLS implementation | mandatory before the public launch; budget for it |
+| The minimum team | 1 backend (Rust/Go) + 1 mobile (Flutter) + a designer on contract |
 
-## 6. Дорожная карта MVP
+## 6. The MVP roadmap
 
-| Фаза | Срок | Результат |
+| Phase | Timeline | Result |
 |---|---|---|
-| **M1. Спецификация** | М1–М2 | Протокол BH v0 (спека форматов, сессий, статусов), прототип relay + CLI-клиент для тестов |
-| **M2. Ядро клиента** | М3–М4 | Android + Web: OTP-регистрация, чаты 1:1 E2EE, локальное хранилище |
-| **M3. Полный MVP** | М5–М6 | Группы, файлы, push, мультимедиа, стабильность |
-| **M4. Закрытая бета** | М7–М8 | 500–1000 приглашённых, метрики, фиксация багов, правка UX |
-| **M5. Публичный запуск** | М9–М10 | Релиз, политика приватности, страница проекта |
-| **M6. Федерация** | М11–М12 | Открытие реестра relay-серверов, второй источник серверов, onion-режим в разработке |
+| **M1. Specification** | M1–M2 | Protocol BH v0 (a spec of formats, sessions, statuses), a relay prototype + a CLI client for tests |
+| **M2. The client core** | M3–M4 | Android + Web: OTP registration, 1:1 E2EE chats, local storage |
+| **M3. The full MVP** | M5–M6 | Groups, files, push, media, stability |
+| **M4. A closed beta** | M7–M8 | 500–1000 invited users, metrics, bug fixing, UX adjustments |
+| **M5. The public launch** | M9–M10 | Release, privacy policy, the project page |
+| **M6. Federation** | M11–M12 | Opening the relay-server registry, a second source of servers, onion mode in development |
 
-## 7. Метрики успеха MVP
+## 7. MVP success metrics
 
-- D30-retention ≥ 25% (порог жизни мессенджера);
+- D30 retention ≥ 25% (the threshold for a messenger to be alive);
 - DAU/MAU ≥ 25%;
-- медианная доставка сообщения < 300 мс;
-- crash-free sessions ≥ 99,5%;
-- ≤ 0,1% регистраций — спам-аккаунты после анти-спама.
+- median message delivery < 300 ms;
+- crash-free sessions ≥ 99.5%;
+- ≤ 0.1% of registrations — spam accounts after anti-spam.
 
-## 8. Риски MVP
+## 8. MVP risks
 
-1. **SMS-фрод и фермы фейков** — дешёвые SIM-фермы; контрмеры: риск-скоринг, лимиты, капча на подозрительных, верификация по звонку-звонку для высокого риска.
-2. **Сетевой эффект** — мессенджер без собеседников мёртв. Контрмера: фокус на одну нишу старта (команды/сообщества, для которых приватность — боль) + лёгкий вайтлист-импорт контактов.
-3. **Юридика мессенджера в РФ** — обязательства оператора связи/реестра мессенджеров, хранение данных (152-ФЗ). Нужен юридический анализ до публичного запуска. Это одна из причин, почему «свои серверы» (федерация) — стратегическое преимущество.
-4. **MLS-сложность** — реальная, но решённая выбором OpenMLS; аудит обязательный.
+1. **SMS fraud and fake farms** — cheap SIM farms; countermeasures: risk scoring, limits, a captcha for suspicious cases, voice-call verification for high risk.
+2. **The network effect** — a messenger without conversation partners is dead. Countermeasure: focus on a single starting niche (teams/communities for whom privacy is a pain point) + easy whitelist contact import.
+3. **The legal side of a messenger in Russia** — operator-of-communications/messenger-registry obligations, data retention (Federal Law 152). A legal analysis is needed before the public launch. This is one of the reasons why "own servers" (federation) is a strategic advantage.
+4. **MLS complexity** — real, but solved by choosing OpenMLS; an audit is mandatory.
 
-## 9. Что вернётся потом
+## 9. What comes back later
 
-Блокчейн, токен BHT, майнеры с пулами, idle-слой и ИИ-ассистент — все описаны в whitepaper как фаза 2. Ключевое изменение против первой версии плана: **эластичная эмиссия** (награды привязаны к фактическому спросу на инференс) вместо фиксированного графика — по результатам расчёта равновесия. Сеть ИИ включается, когда у мессенджера есть живая аудитория, создающая спрос на вычисления.
+The blockchain, the BHT token, miners with pools, the idle layer and the AI assistant — all are described in the whitepaper as phase 2. The key change versus the first version of the plan: **elastic emission** (rewards tied to the actual demand for inference) instead of a fixed schedule — based on the results of an equilibrium calculation. The AI network switches on when the messenger has a live audience creating demand for compute.
 
 ---
 
-*MVP-план — рабочий документ. Whitepaper сохраняется как полное видение; при расхождении приоритет — этот файл.*
+*The MVP plan is a working document. The whitepaper is preserved as the full vision; in case of discrepancies, this file takes priority.*

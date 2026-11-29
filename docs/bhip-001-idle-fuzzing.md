@@ -1,38 +1,40 @@
 # BHIP-1: Verifiable Fuzzing Task
-## Спецификация первой idle-задачи сети Black Hole
+## The specification of the first idle task of the Black Hole network
+
+> 🌐 Русская версия: [bhip-001-idle-fuzzing.ru.md](bhip-001-idle-fuzzing.ru.md)
 
 | | |
 |---|---|
-| **Статус** | Draft |
-| **Тип** | Standards Track · Compute Layer (Idle Work) |
-| **Связан с** | Whitepaper v0.1, §8.6 (Idle Work Layer), §8.3 (верификация) |
-| **Авторы** | Проект Black Hole |
-| **Дата** | 22.11.2026 |
+| **Status** | Draft |
+| **Type** | Standards Track · Compute Layer (Idle Work) |
+| **Related to** | Whitepaper v0.1, §8.6 (the Idle Work Layer), §8.3 (verification) |
+| **Authors** | The Black Hole project |
+| **Date** | 22.11.2026 |
 
 ---
 
-## 1. Мотивация
+## 1. Motivation
 
-Idle Work Layer начинается с задачи, которую **нельзя подделать незаметно и можно дёшево проверить**. Fuzzing — идеальный кандидат:
+The Idle Work Layer starts with a task that **cannot be faked undetected and can be verified cheaply**. Fuzzing is the ideal candidate:
 
-- результат детерминирован: краш либо воспроизводится на заданном входе, либо нет;
-- проверка занимает минуты, а не часы (в отличие от инференса LLM);
-- польза прямая: сеть сама ищет уязвимости в собственном коде (нода, клиент, runtime-паллеты) вместо того, чтобы платить сторонним аудиторам за каждый релиз.
+- the result is deterministic: a crash either reproduces on a given input or it does not;
+- verification takes minutes, not hours (unlike LLM inference);
+- the benefit is direct: the network hunts for vulnerabilities in its own code (the node, the client, the runtime pallets) instead of paying outside auditors for every release.
 
-Первая реализация закрывает три задачи сразу: проверяет жизнеспособность idle-контура, нагружает механику верификации и слэшинга на реальных задачах и производит измеримый продукт (краш-репорты).
+The first implementation addresses three things at once: it tests the viability of the idle loop, loads the verification and slashing mechanics with real tasks, and produces a measurable product (crash reports).
 
-## 2. Область применения
+## 2. Scope
 
-Таргеты — только модули из **одобренного реестра исходников** (governance-контролируемый список публичных репозиториев с фиксированным коммитом):
+The targets are only modules from the **approved source registry** (a governance-controlled list of public repositories with a pinned commit):
 
-- `bh-node` (Substrate runtime + pallets);
-- `bh-relay` (транспортная нода);
-- клиентские парсеры сообщений (форматы, где исторически живёт большинство уязвимостей);
-- интеграционный код шедулера задач.
+- `bh-node` (the Substrate runtime + pallets);
+- `bh-relay` (the transport node);
+- client message parsers (formats, where historically most vulnerabilities live);
+- the scheduler's integration code.
 
-Фаззинг сторонних чужих библиотек — вне рамок BHIP-1 (они фаззятся в апстриме); попадание в реестр — отдельное решение governance.
+Fuzzing third-party libraries is outside the scope of BHIP-1 (they are fuzzed upstream); getting into the registry is a separate governance decision.
 
-## 3. Формат задачи (ComputeTask, профиль `idle/fuzz/v1`)
+## 3. The task format (ComputeTask, the `idle/fuzz/v1` profile)
 
 ```json
 {
@@ -70,16 +72,16 @@ Idle Work Layer начинается с задачи, которую **нель�
 }
 ```
 
-Задача подписана шедулером, escrow блокируется в цепи до settlement.
+The task is signed by the scheduler; the escrow is locked on-chain until settlement.
 
-## 4. Формат результата (FuzzResult)
+## 4. The result format (FuzzResult)
 
 ```json
 {
   "task_id": "0x…",
   "node_id": "did:bh:…:…",
   "stats": {
-    "executions": 1_240_000,
+    "executions": 1240000,
     "cpu_seconds_used": 3600,
     "coverage_files": 89,
     "coverage_pct": 61.4
@@ -110,46 +112,46 @@ Idle Work Layer начинается с задачи, которую **нель�
 }
 ```
 
-`dedup_key` = sha256(первые 8 фреймов стека + sanitizer + crash-тип) — ключ дедупликации против реестра уже известных находок.
+`dedup_key` = sha256(the first 8 stack frames + the sanitizer + the crash type) — the deduplication key against the registry of already-known findings.
 
-## 5. Верификация
+## 5. Verification
 
-Три чекера (рандомные idle-ноды, не совпадающие с исполнителем и не из одного пула), кворум 2 из 3:
+Three checkers (random idle nodes, distinct from the executor and not from one pool), a quorum of 2 out of 3:
 
-| Проверка | Метод | Стоимость |
+| Check | Method | Cost |
 |---|---|---|
-| **Воспроизводимость краша** | чекер собирает таргет из зафиксированного коммита + того же флаг-сета, подаёт `input_blob`, ждёт краш | ~2–5 мин |
-| **Накрытие coverage** | прогон seed corpus + входов из отчёта, сверка Merkle-веток по touched-файлам | минуты |
-| **Бюджет** | сверка `cpu_seconds_used` с логом исполнителя (план: офлайн-аудит выборкой) | тривиально |
+| **Crash reproducibility** | the checker builds the target from the pinned commit + the same flag set, feeds the `input_blob`, waits for the crash | ~2–5 min |
+| **Coverage** | running the seed corpus + the inputs from the report, comparing Merkle branches over the touched files | minutes |
+| **Budget** | comparing `cpu_seconds_used` with the executor's log (plan: an offline audit by sampling) | trivial |
 
-Допустимый порог расхождений: санитайзерные флаги и порядок сред могут давать недетерминизм ≤ ε; краш, который воспроизводится хотя бы у одного честного чекера на чистой сборке, засчитывается. Противоречие «есть у одного / нет у двух» → задача уходит в escalated-режим: 3 дополнительных чекера, спорная комиссия.
+An admissible threshold of discrepancies: sanitizer flags and environment ordering may introduce nondeterminism of ≤ ε; a crash that reproduces for at least one honest checker on a clean build counts. A contradiction of "one has it / two do not" → the task moves into escalated mode: 3 additional checkers, a dispute commission.
 
-## 6. Награды
+## 6. Rewards
 
-- `reward_base` — за исполнение бюджета с корректным отчётом (даже без находок; покрывает электричество).
-- `reward_per_crash` × k(criticality) — за каждый **уникальный** краш: k=1 (низкая), 3 (средняя), 10 (критичная). Критичность определяет governance-комиссия по дедуплицированному репорту.
-- Бонус за «первопроходца»: первый отчёт по новому таргету +50%.
-- Находки в **testnet-таргетах** поощряются с меньшим коэффициентом (учебная фаза), в mainnet-таргетах — полным.
+- `reward_base` — for executing the budget with a correct report (even with no findings; it covers electricity).
+- `reward_per_crash` × k(criticality) — for each **unique** crash: k=1 (low), 3 (medium), 10 (critical). Criticality is determined by a governance committee based on the deduplicated report.
+- A first-mover bonus: the first report for a new target +50%.
+- Findings in **testnet targets** are rewarded at a lower coefficient (a training phase), in mainnet targets — at the full one.
 
-## 7. Слэшинг и анти-накрутка
+## 7. Slashing and anti-gaming
 
-| Нарушение | Наказание |
+| Violation | Penalty |
 |---|---|
-| Фабрикация краша (вход не воспроизводится у ≥2 из 3 чекеров на чистой сборке) | 50% стейка исполнителя сжигается, 50% — чекерам |
-| Спам дубликатами (один dedup_key, разные «обёртки») | 0.1× reward_per_crash с каждой повтора-попытки в счёт burn |
-| Расхождение coverage-карты с фактом | недоверие к отчёту, повтор задачи другой нодой |
-| Сговор исполнителя и чекеров | выявляется escalated-режимом; полный слэшинг участников |
+| Fabricating a crash (the input does not reproduce for ≥2 of 3 checkers on a clean build) | 50% of the executor's stake is burned, 50% goes to the checkers |
+| Spamming duplicates (one dedup_key, different "wrappers") | 0.1× reward_per_crash per each repeat attempt goes to burn |
+| A discrepancy between the coverage map and reality | distrust of the report; the task is re-run by another node |
+| Collusion between the executor and the checkers | caught by escalated mode; full slashing of the participants |
 
-Защита от случайного шума: подавление крашей, зависящих от окружения (время, рандом, тайминги) — валидируются при регистрации таргета в реестре; такие входы исключаются из наградного контура.
+Protection against random noise: suppressing crashes that depend on the environment (time, randomness, timings) — they are validated when a target is registered in the registry; such inputs are excluded from the reward loop.
 
-## 8. Приватность и гигиена исполнения
+## 8. Privacy and execution hygiene
 
-- Таргеты — только публичный код с зафиксированным хешем; закрытые модули в idle-фаззинг не попадают.
-- Исполнение строго в sandbox (nsjail/контейнер): сеть запрещена (`net_access: false`), лимиты RAM/CPU/времени.
-- Результат не содержит исходников и секретов — только хеши, входы ≤256 KB и стеки.
-- Чекеры проверяют окружение по digest'ам — сборка воспроизводима.
+- The targets are public code with a pinned hash only; closed modules do not enter idle fuzzing.
+- Execution is strictly in a sandbox (nsjail/container): the network is forbidden (`net_access: false`), RAM/CPU/time limits.
+- The result contains no sources or secrets — only hashes, inputs of ≤256 KB and stacks.
+- The checkers verify the environment by digests — the build is reproducible.
 
-## 9. Статусная машина задачи
+## 9. The task state machine
 
 ```
 Offered → Claimed → Executing → Submitted → Verified(2/3) → Settled
@@ -157,38 +159,38 @@ Offered → Claimed → Executing → Submitted → Verified(2/3) → Settled
                                   └→ TimedOut        └→ Disputed → Escalated → Settled/Slashed
 ```
 
-TimedOut (нет результата за 2×budget) — escrow возвращается, нода получает штраф репутации (не токена).
+TimedOut (no result within 2×budget) — the escrow is returned; the node receives a reputation penalty (not a token one).
 
-## 10. Параметры governance (стартовые)
+## 10. Governance parameters (initial)
 
-| Параметр | Старт | Комментарий |
+| Parameter | Initial | Comment |
 |---|---|---|
-| `reward_base` | 0.05 BHT | калибруется по ставке инференса (≤35% правила) |
-| `reward_per_crash` | 0.15 BHT | × критичность |
-| `checkers` | 3 (кворум 2) | +3 при escalate |
-| `challenge_window` | 300 s | окно оспаривания settlement |
-| `idle_budget_share` | ≤10% годовой эмиссии | общий потолок idle-контура (whitepaper §8.6) |
-| `pool_share_cap` | 15% | применимо и к idle-наградам |
+| `reward_base` | 0.05 BHT | calibrated against the inference rate (the ≤35% rule) |
+| `reward_per_crash` | 0.15 BHT | × criticality |
+| `checkers` | 3 (a quorum of 2) | +3 on escalate |
+| `challenge_window` | 300 s | the settlement dispute window |
+| `idle_budget_share` | ≤10% of the annual emission | the overall ceiling of the idle loop (whitepaper §8.6) |
+| `pool_share_cap` | 15% | also applies to idle rewards |
 
-## 11. План внедрения
+## 11. The rollout plan
 
-1. **Прототип (вне цепи)**: шедулер-мок + 3–5 нод, таргеты — парсеры клиента; ручная верификация.
-2. **Testnet**: полный цикл с фейковым токеном, интеграция pallet-compute-market, механика слэшинга на живых нарушителях (готовая «мишень» — специально уязвимая тестовая сборка).
-3. **Mainnet**: первый idle-контур с реальными наградами, отчётность в governance.
+1. **A prototype (off-chain)**: a scheduler mock + 3–5 nodes; the targets are client parsers; manual verification.
+2. **Testnet**: the full cycle with a fake token, pallet-compute-market integration, slashing mechanics on live violators (a ready-made "target" — a deliberately vulnerable test build).
+3. **Mainnet**: the first idle loop with real rewards, reporting to governance.
 
-## 12. Открытые вопросы
+## 12. Open questions
 
-- Формат «эскалации» недетерминированных крашей (порог ε по окружениям).
-- Стохастические краши в многопоточном коде (TSAN): отдельный профиль `idle/fuzz-conc/v1` — в BHIP-2.
-- Интеграция с апстрим-репортами (как считать награду, если краш уже существует в апстриме).
-- Экономика: не создаёт ли reward_per_crash стимул медлить с фиксами (краш «кормит» навсегда) — решение: нахождение учитывается один раз, после фикса таргет обновляется, реестр сбрасывает dedup.
+- The format of "escalating" nondeterministic crashes (an ε threshold across environments).
+- Stochastic crashes in multithreaded code (TSAN): a separate profile, `idle/fuzz-conc/v1` — in BHIP-2.
+- Integration with upstream reports (how to count the reward if the crash already exists upstream).
+- Economics: does reward_per_crash create an incentive to delay fixes (a crash "feeds" forever) — the resolution: a finding counts once; after the fix the target is updated and the registry resets the dedup.
 
-## 13. Ссылки
+## 13. References
 
-- Whitepaper Black Hole v0.1, §8.3 (режимы верификации), §8.5 (пулы), §8.6 (Idle Work Layer).
-- libFuzzer / AFL++ / honggfuzz — публичные документации движков.
-- Практики OSS-Fuzz (corpus management, дедупликация крашей, minimization).
+- The Black Hole v0.1 whitepaper, §8.3 (verification modes), §8.5 (pools), §8.6 (the Idle Work Layer).
+- libFuzzer / AFL++ / honggfuzz — the public engine documentation.
+- OSS-Fuzz practices (corpus management, crash deduplication, minimization).
 
 ---
 
-*BHIP-1 — первый standards-track документ протокола. Изменения по процедуре BHIP: draft → review → accepted через governance.*
+*BHIP-1 is the first standards-track document of the protocol. Changes follow the BHIP procedure: draft → review → accepted via governance.*
