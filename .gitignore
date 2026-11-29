@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# БД и секреты прототипа
+*.db
+bh_relay.db
+.env
+.env.*
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store

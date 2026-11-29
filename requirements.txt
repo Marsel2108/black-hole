@@ -1,0 +1,6 @@
+fastapi>=0.110
+uvicorn>=0.29
+requests>=2.31
+pydantic>=2.5
+# опционально, для demo-E2EE (рекомендуется):
+# PyNaCl>=1.5
